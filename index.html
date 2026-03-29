@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nirmata Command Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+  --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+  --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+  --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+  --space-1:.25rem;--space-2:.5rem;--space-3:.75rem;--space-4:1rem;--space-5:1.25rem;--space-6:1.5rem;--space-8:2rem;--space-10:2.5rem;--space-12:3rem;--space-16:4rem;
+  --radius-sm:.375rem;--radius-md:.5rem;--radius-lg:.75rem;--radius-xl:1rem;--radius-full:9999px;
+  --transition-interactive:180ms cubic-bezier(0.16,1,0.3,1);
+  --font-body:'Inter','Helvetica Neue',sans-serif;
+  --font-mono:'JetBrains Mono','Courier New',monospace;
+}
+[data-theme="dark"] {
+  --color-bg:#0d0e10;--color-surface:#12141a;--color-surface-2:#181b22;--color-surface-offset:#1e2130;--color-surface-dynamic:#252a3a;
+  --color-divider:#232840;--color-border:#2e3450;
+  --color-text:#e2e4ed;--color-text-muted:#7b82a0;--color-text-faint:#444d6a;--color-text-inverse:#0d0e10;
+  --color-primary:#4f8fff;--color-primary-hover:#3a7aed;--color-primary-active:#2565da;--color-primary-hl:#1a2a4a;
+  --color-success:#3dba6f;--color-success-hl:#1a2e22;
+  --color-warning:#f0a645;--color-warning-hl:#2e2212;
+  --color-error:#e85c7a;--color-error-hl:#2e1520;
+  --color-purple:#a076e8;--color-purple-hl:#22183a;
+  --color-teal:#3ec9c9;--color-teal-hl:#142828;
+  --color-gold:#e8c044;--color-gold-hl:#2a2210;
+  --shadow-sm:0 1px 3px oklch(0 0 0/.35);--shadow-md:0 4px 16px oklch(0 0 0/.45);--shadow-lg:0 12px 40px oklch(0 0 0/.55);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+body{min-height:100dvh;font-family:var(--font-body);font-size:var(--text-sm);color:var(--color-text);background:var(--color-bg);display:flex;overflow:hidden}
+img{display:block;max-width:100%;height:auto}
+button{cursor:pointer;background:none;border:none;font:inherit;color:inherit}
+input,textarea,select{font:inherit;color:inherit;background:none;border:none}
+a{color:var(--color-primary);text-decoration:none}
+a:hover{text-decoration:underline}
+ul{list-style:none}
+
+/* SIDEBAR */
+.sidebar{width:240px;min-width:240px;height:100dvh;background:var(--color-surface);border-right:1px solid var(--color-border);display:flex;flex-direction:column;position:sticky;top:0;overflow-y:auto;z-index:100}
+.sidebar-logo{padding:var(--space-5) var(--space-4);border-bottom:1px solid var(--color-divider);display:flex;align-items:center;gap:var(--space-3)}
+.logo-mark{width:36px;height:36px;flex-shrink:0}
+.logo-name{font-size:var(--text-sm);font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--color-text);line-height:1.2}
+.logo-sub{font-size:var(--text-xs);color:var(--color-text-muted)}
+.nav-section{padding:var(--space-4) 0 var(--space-2)}
+.nav-label{font-size:var(--text-xs);font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--color-text-faint);padding:0 var(--space-4) var(--space-2)}
+.nav-item{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-2) var(--space-4);color:var(--color-text-muted);cursor:pointer;transition:color var(--transition-interactive),background var(--transition-interactive);font-size:var(--text-sm);position:relative}
+.nav-item:hover{background:var(--color-surface-offset);color:var(--color-text)}
+.nav-item.active{background:var(--color-primary-hl);color:var(--color-primary)}
+.nav-item.active::before{content:'';position:absolute;left:0;top:4px;bottom:4px;width:3px;background:var(--color-primary);border-radius:0 9999px 9999px 0}
+.nav-icon{width:18px;height:18px;flex-shrink:0;opacity:.85}
+.nav-badge{margin-left:auto;font-size:var(--text-xs);background:var(--color-primary-hl);color:var(--color-primary);border-radius:9999px;padding:1px 7px;font-weight:600;line-height:1.5}
+.sidebar-footer{margin-top:auto;padding:var(--space-4);border-top:1px solid var(--color-divider)}
+.user-pill{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-2) var(--space-3);border-radius:var(--radius-md);background:var(--color-surface-offset)}
+.user-avatar{width:32px;height:32px;border-radius:9999px;background:linear-gradient(135deg,var(--color-primary),var(--color-purple));display:flex;align-items:center;justify-content:center;font-size:var(--text-xs);font-weight:700;color:#fff;flex-shrink:0}
+.user-name{font-size:var(--text-xs);font-weight:600;color:var(--color-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-role{font-size:var(--text-xs);color:var(--color-text-muted)}
+
+/* MAIN */
+.main-area{flex:1;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+.topbar{height:56px;min-height:56px;display:flex;align-items:center;gap:var(--space-4);padding:0 var(--space-6);border-bottom:1px solid var(--color-border);background:var(--color-surface);position:sticky;top:0;z-index:50}
+.topbar-title{font-size:var(--text-base);font-weight:600;color:var(--color-text);flex:1}
+.topbar-actions{display:flex;align-items:center;gap:var(--space-3)}
+.btn{display:inline-flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-4);border-radius:var(--radius-md);font-size:var(--text-sm);font-weight:500;cursor:pointer;transition:background var(--transition-interactive),color var(--transition-interactive),box-shadow var(--transition-interactive);border:1px solid transparent;white-space:nowrap}
+.btn-primary{background:var(--color-primary);color:#fff}
+.btn-primary:hover{background:var(--color-primary-hover);box-shadow:var(--shadow-sm)}
+.btn-ghost{background:transparent;border-color:var(--color-border);color:var(--color-text-muted)}
+.btn-ghost:hover{background:var(--color-surface-offset);color:var(--color-text)}
+.btn-sm{padding:var(--space-1) var(--space-3);font-size:var(--text-xs)}
+.content-area{flex:1;overflow-y:auto;padding:var(--space-6)}
+.view{display:none}.view.active{display:block}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:var(--space-4);margin-bottom:var(--space-6)}
+.kpi-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:var(--space-4) var(--space-5);display:flex;flex-direction:column;gap:var(--space-2);transition:box-shadow var(--transition-interactive)}
+.kpi-card:hover{box-shadow:var(--shadow-md)}
+.kpi-label{font-size:var(--text-xs);color:var(--color-text-muted);font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+.kpi-value{font-size:var(--text-xl);font-weight:700;color:var(--color-text);font-variant-numeric:tabular-nums}
+.kpi-sub{font-size:var(--text-xs);color:var(--color-text-muted)}
+.kpi-warn{color:var(--color-error)}
+
+/* CARDS */
+.card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:var(--space-4)}
+.card-header{display:flex;align-items:center;justify-content:space-between;padding:var(--space-4) var(--space-5);border-bottom:1px solid var(--color-divider)}
+.card-title{font-size:var(--text-base);font-weight:600;color:var(--color-text)}
+.card-body{padding:var(--space-4) var(--space-5)}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:var(--space-1);padding:2px 10px;border-radius:9999px;font-size:var(--text-xs);font-weight:600;line-height:1.6}
+.badge-beta{background:var(--color-warning-hl);color:var(--color-warning)}
+.badge-ga{background:var(--color-success-hl);color:var(--color-success)}
+.badge-dev{background:var(--color-purple-hl);color:var(--color-purple)}
+.badge-review{background:var(--color-teal-hl);color:var(--color-teal)}
+.badge-blocked{background:var(--color-error-hl);color:var(--color-error)}
+.badge-open{background:var(--color-warning-hl);color:var(--color-warning)}
+.badge-closed{background:var(--color-success-hl);color:var(--color-success)}
+.badge-inprog{background:var(--color-primary-hl);color:var(--color-primary)}
+.badge-warm{background:var(--color-gold-hl);color:var(--color-gold)}
+.badge-cold{background:var(--color-surface-offset);color:var(--color-text-muted)}
+.badge-pitch{background:var(--color-purple-hl);color:var(--color-purple)}
+.badge-ts{background:var(--color-teal-hl);color:var(--color-teal)}
+.badge-high{background:var(--color-error-hl);color:var(--color-error)}
+.badge-med{background:var(--color-warning-hl);color:var(--color-warning)}
+.badge-low{background:var(--color-success-hl);color:var(--color-success)}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0;background:currentColor}
+
+/* PROJECT CARDS */
+.project-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:var(--space-5)}
+.project-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-xl);overflow:hidden;transition:box-shadow var(--transition-interactive),border-color var(--transition-interactive);cursor:pointer}
+.project-card:hover{box-shadow:var(--shadow-lg);border-color:var(--color-primary)}
+.project-card-header{padding:var(--space-4) var(--space-5);display:flex;align-items:flex-start;gap:var(--space-3);border-bottom:1px solid var(--color-divider)}
+.project-icon{width:44px;height:44px;flex-shrink:0;border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:center;font-size:22px}
+.project-meta{flex:1;min-width:0}
+.project-name{font-size:var(--text-base);font-weight:700;color:var(--color-text);line-height:1.3}
+.project-url{font-size:var(--text-xs);color:var(--color-primary);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.project-card-body{padding:var(--space-4) var(--space-5)}
+.progress-wrap{margin-bottom:var(--space-4)}
+.progress-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-2)}
+.progress-label{font-size:var(--text-xs);color:var(--color-text-muted)}
+.progress-pct{font-size:var(--text-xs);font-weight:700;font-variant-numeric:tabular-nums;color:var(--color-text)}
+.progress-bar{height:6px;background:var(--color-surface-offset);border-radius:9999px;overflow:hidden}
+.progress-fill{height:100%;border-radius:9999px;transition:width .6s cubic-bezier(0.16,1,0.3,1)}
+.issue-list{display:flex;flex-direction:column;gap:var(--space-2)}
+.issue-item{display:flex;align-items:flex-start;gap:var(--space-2);padding:var(--space-2) var(--space-3);background:var(--color-surface-2);border-radius:var(--radius-md);border:1px solid var(--color-divider);font-size:var(--text-xs)}
+.issue-item.resolved{opacity:.5}
+.issue-item.resolved .issue-text{text-decoration:line-through}
+.issue-checkbox{width:16px;height:16px;border-radius:var(--radius-sm);border:2px solid var(--color-border);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:background var(--transition-interactive),border-color var(--transition-interactive);background:transparent}
+.issue-checkbox.checked{background:var(--color-success);border-color:var(--color-success)}
+.issue-text{flex:1;color:var(--color-text-muted);line-height:1.5}
+.project-card-footer{padding:var(--space-3) var(--space-5);border-top:1px solid var(--color-divider);display:flex;align-items:center;justify-content:space-between}
+
+/* PIPELINE */
+.pipeline-columns{display:grid;grid-template-columns:repeat(5,minmax(200px,1fr));gap:var(--space-4);overflow-x:auto;padding-bottom:var(--space-4)}
+.pipeline-col{min-width:200px}
+.pipeline-col-header{padding:var(--space-3);border-radius:var(--radius-md) var(--radius-md) 0 0;border-bottom:2px solid;margin-bottom:var(--space-3);display:flex;align-items:center;justify-content:space-between}
+.pipeline-col-title{font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.pipeline-count{font-size:var(--text-xs);font-weight:600;width:20px;height:20px;border-radius:9999px;display:flex;align-items:center;justify-content:center}
+.deal-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:var(--space-3);margin-bottom:var(--space-3);cursor:pointer;transition:box-shadow var(--transition-interactive),border-color var(--transition-interactive)}
+.deal-card:hover{box-shadow:var(--shadow-md);border-color:var(--color-primary)}
+.deal-name{font-size:var(--text-sm);font-weight:600;color:var(--color-text);margin-bottom:var(--space-1)}
+.deal-meta{font-size:var(--text-xs);color:var(--color-text-muted);display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap}
+.deal-value{font-size:var(--text-xs);font-weight:700;color:var(--color-gold);font-variant-numeric:tabular-nums}
+.deal-note{font-size:var(--text-xs);color:var(--color-text-muted);margin-top:var(--space-2);padding-top:var(--space-2);border-top:1px solid var(--color-divider);line-height:1.5}
+
+/* INVESTOR TABLE */
+.investor-table{width:100%;border-collapse:collapse}
+.investor-table th{text-align:left;font-size:var(--text-xs);font-weight:600;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:.06em;padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--color-border);white-space:nowrap}
+.investor-table td{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--color-divider);font-size:var(--text-sm);vertical-align:middle}
+.investor-table tr:hover td{background:var(--color-surface-offset)}
+.investor-name{font-weight:600;color:var(--color-text)}
+.investor-note{font-size:var(--text-xs);color:var(--color-text-muted);max-width:280px}
+.investor-amount{font-weight:700;font-variant-numeric:tabular-nums;color:var(--color-gold)}
+
+/* CHANGES DOC */
+.changes-section{margin-bottom:var(--space-8)}
+.changes-section-title{font-size:var(--text-lg);font-weight:700;color:var(--color-text);margin-bottom:var(--space-4);padding-bottom:var(--space-3);border-bottom:1px solid var(--color-border);display:flex;align-items:center;gap:var(--space-3)}
+.changes-block{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:var(--space-4)}
+.changes-block-header{padding:var(--space-3) var(--space-5);background:var(--color-surface-offset);border-bottom:1px solid var(--color-divider);display:flex;align-items:center;gap:var(--space-2);font-size:var(--text-sm);font-weight:600;color:var(--color-text)}
+.changes-block-body{padding:var(--space-4) var(--space-5)}
+.changes-item{display:flex;align-items:flex-start;gap:var(--space-3);padding:var(--space-2) 0;border-bottom:1px solid var(--color-divider);font-size:var(--text-sm);color:var(--color-text-muted);line-height:1.6}
+.changes-item:last-child{border-bottom:none}
+.changes-item-dot{width:6px;height:6px;border-radius:50%;background:var(--color-primary);flex-shrink:0;margin-top:8px}
+.changes-link{display:inline-flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-3);background:var(--color-primary-hl);color:var(--color-primary);border-radius:var(--radius-md);font-size:var(--text-xs);font-weight:600;text-decoration:none;margin-top:var(--space-2);border:1px solid var(--color-primary);transition:background var(--transition-interactive)}
+.changes-link:hover{background:var(--color-primary);color:#fff;text-decoration:none}
+.alert-box{background:var(--color-warning-hl);border:1px solid var(--color-warning);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);font-size:var(--text-sm);color:var(--color-warning);margin:var(--space-3) 0;display:flex;gap:var(--space-2);align-items:flex-start;line-height:1.5}
+.question-box{background:var(--color-purple-hl);border:1px solid var(--color-purple);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);font-size:var(--text-sm);color:var(--color-purple);margin:var(--space-3) 0;display:flex;gap:var(--space-2);align-items:flex-start;line-height:1.5}
+
+/* MODAL */
+.modal-backdrop{position:fixed;inset:0;background:oklch(0 0 0/.7);z-index:200;display:flex;align-items:center;justify-content:center;padding:var(--space-4);opacity:0;pointer-events:none;transition:opacity var(--transition-interactive)}
+.modal-backdrop.open{opacity:1;pointer-events:all}
+.modal{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-xl);width:100%;max-width:600px;max-height:85vh;overflow-y:auto;box-shadow:var(--shadow-lg);transform:translateY(16px);transition:transform var(--transition-interactive)}
+.modal-backdrop.open .modal{transform:translateY(0)}
+.modal-header{padding:var(--space-5) var(--space-6);border-bottom:1px solid var(--color-divider);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:var(--text-lg);font-weight:700;color:var(--color-text)}
+.modal-close{width:32px;height:32px;border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;color:var(--color-text-muted);transition:background var(--transition-interactive);font-size:1.2rem}
+.modal-close:hover{background:var(--color-surface-offset);color:var(--color-text)}
+.modal-body{padding:var(--space-5) var(--space-6)}
+.modal-footer{padding:var(--space-4) var(--space-6);border-top:1px solid var(--color-divider);display:flex;gap:var(--space-3);justify-content:flex-end}
+
+/* FORMS */
+.form-group{margin-bottom:var(--space-4)}
+.form-label{display:block;font-size:var(--text-xs);font-weight:600;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:var(--space-2)}
+.form-input{width:100%;padding:var(--space-2) var(--space-3);background:var(--color-surface-2);border:1px solid var(--color-border);border-radius:var(--radius-md);color:var(--color-text);font-size:var(--text-sm);transition:border-color var(--transition-interactive),box-shadow var(--transition-interactive);outline:none}
+.form-input:focus{border-color:var(--color-primary);box-shadow:0 0 0 3px oklch(from var(--color-primary) l c h/.15)}
+.form-textarea{resize:vertical;min-height:80px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4)}
+
+/* SEARCH */
+.search-bar{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-3);background:var(--color-surface-2);border:1px solid var(--color-border);border-radius:var(--radius-md);width:260px}
+.search-bar svg{color:var(--color-text-faint);flex-shrink:0}
+.search-input{flex:1;font-size:var(--text-sm);background:none;outline:none;color:var(--color-text)}
+.search-input::placeholder{color:var(--color-text-faint)}
+
+/* SECTION HEADER */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-5)}
+.section-title{font-size:var(--text-lg);font-weight:700;color:var(--color-text)}
+.section-sub{font-size:var(--text-xs);color:var(--color-text-muted);margin-top:2px}
+
+/* ACTIVITY */
+.activity-feed{display:flex;flex-direction:column;gap:0}
+.activity-item{display:flex;gap:var(--space-3);padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--color-divider);transition:background var(--transition-interactive)}
+.activity-item:hover{background:var(--color-surface-offset)}
+.activity-dot-wrap{display:flex;flex-direction:column;align-items:center;padding-top:2px}
+.activity-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.activity-line{width:1px;flex:1;background:var(--color-divider);margin-top:4px}
+.activity-content{flex:1}
+.activity-text{font-size:var(--text-sm);color:var(--color-text);line-height:1.5}
+.activity-text strong{color:var(--color-primary)}
+.activity-time{font-size:var(--text-xs);color:var(--color-text-faint);margin-top:2px}
+
+/* TABS */
+.tab-row{display:flex;gap:0;border-bottom:1px solid var(--color-border);margin-bottom:var(--space-5)}
+.tab{padding:var(--space-3) var(--space-4);font-size:var(--text-sm);font-weight:500;color:var(--color-text-muted);cursor:pointer;border-bottom:2px solid transparent;transition:color var(--transition-interactive),border-color var(--transition-interactive);white-space:nowrap}
+.tab:hover{color:var(--color-text)}
+.tab.active{color:var(--color-primary);border-bottom-color:var(--color-primary)}
+
+/* UTILS */
+.divider{height:1px;background:var(--color-divider);margin:var(--space-5) 0}
+.flex-center{display:flex;align-items:center;gap:var(--space-2)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4)}
+.scroll-x{overflow-x:auto}
+
+@media(max-width:900px){
+  body{flex-direction:column;overflow:auto}
+  .sidebar{width:100%;min-width:unset;height:auto;position:relative}
+  .pipeline-columns{grid-template-columns:repeat(3,minmax(180px,1fr))}
+  .grid-2{grid-template-columns:1fr}
+  .project-grid{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <svg class="logo-mark" viewBox="0 0 36 36" fill="none" aria-label="Nirmata logo">
+      <rect width="36" height="36" rx="8" fill="#0d0e10"/>
+      <polygon points="18,4 33,30 3,30" fill="none" stroke="#4f8fff" stroke-width="1.8"/>
+      <polygon points="18,11 28,28 8,28" fill="rgba(79,143,255,0.13)" stroke="none"/>
+      <circle cx="18" cy="18" r="3.5" fill="#4f8fff"/>
+      <circle cx="18" cy="4" r="1.8" fill="#4f8fff" opacity=".5"/>
+      <circle cx="33" cy="30" r="1.8" fill="#a076e8" opacity=".5"/>
+      <circle cx="3" cy="30" r="1.8" fill="#3ec9c9" opacity=".5"/>
+    </svg>
+    <div>
+      <div class="logo-name">Nirmata</div>
+      <div class="logo-sub">Command Hub</div>
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Overview</div>
+    <div class="nav-item active" onclick="navigate('dashboard')" data-view="dashboard">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Products</div>
+    <div class="nav-item" onclick="navigate('projects')" data-view="projects">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      Project Tracker
+      <span class="nav-badge">5</span>
+    </div>
+    <div class="nav-item" onclick="navigate('issues')" data-view="issues">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Issues &amp; Updates
+      <span class="nav-badge" id="open-issues-badge">—</span>
+    </div>
+    <div class="nav-item" onclick="navigate('changes')" data-view="changes">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Changes Doc
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Business</div>
+    <div class="nav-item" onclick="navigate('pipeline')" data-view="pipeline">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      Deal Pipeline
+    </div>
+    <div class="nav-item" onclick="navigate('investors')" data-view="investors">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Investors
+    </div>
+    <div class="nav-item" onclick="navigate('activity')" data-view="activity">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Activity Log
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="user-pill">
+      <div class="user-avatar">CQ</div>
+      <div style="flex:1;min-width:0;">
+        <div class="user-name">Chief Quantum Officer</div>
+        <div class="user-role">Nirmata Holdings</div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="main-area">
+  <header class="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard</div>
+    <div class="topbar-actions">
+      <div class="search-bar">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="search-input" type="text" placeholder="Search anything...">
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="handleAdd()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add
+      </button>
+    </div>
+  </header>
+
+  <div class="content-area" id="content-area">
+
+    <!-- DASHBOARD -->
+    <div class="view active" id="view-dashboard">
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">Active Projects</div><div class="kpi-value">5</div><div class="kpi-sub">0 GA &middot; 4 Beta &middot; 1 Dev</div></div>
+        <div class="kpi-card"><div class="kpi-label">Open Issues</div><div class="kpi-value kpi-warn" id="kpi-issues">—</div><div class="kpi-sub">Across all products</div></div>
+        <div class="kpi-card"><div class="kpi-label">Deals in Pipeline</div><div class="kpi-value" id="kpi-deals">—</div><div class="kpi-sub">Active opportunities</div></div>
+        <div class="kpi-card"><div class="kpi-label">Investors Tracked</div><div class="kpi-value" id="kpi-investors">—</div><div class="kpi-sub">Pitched + In Talks</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Product Status</div><button class="btn btn-ghost btn-sm" onclick="navigate('projects')">View all</button></div>
+          <div id="dashboard-projects" style="padding:var(--space-2) 0;"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Recent Activity</div></div>
+          <div id="dashboard-activity" class="activity-feed"></div>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:var(--space-4);">
+        <div class="card">
+          <div class="card-header"><div class="card-title">🔥 Hot Deals</div><button class="btn btn-ghost btn-sm" onclick="navigate('pipeline')">Pipeline</button></div>
+          <div id="dashboard-deals" style="padding:var(--space-3) var(--space-4);"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">💰 Investor Pulse</div><button class="btn btn-ghost btn-sm" onclick="navigate('investors')">View all</button></div>
+          <div id="dashboard-investors" style="padding:var(--space-3) var(--space-4);"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROJECT TRACKER -->
+    <div class="view" id="view-projects">
+      <div class="section-header">
+        <div><div class="section-title">Project Tracker</div><div class="section-sub">Beta → GA readiness across all Nirmata products</div></div>
+        <button class="btn btn-primary btn-sm" onclick="openAddProject()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Project
+        </button>
+      </div>
+      <div class="project-grid" id="project-grid"></div>
+    </div>
+
+    <!-- ISSUES -->
+    <div class="view" id="view-issues">
+      <div class="section-header">
+        <div><div class="section-title">Issues &amp; Updates</div><div class="section-sub">Bugs, blockers, and required updates per product</div></div>
+        <button class="btn btn-primary btn-sm" onclick="openAddIssue()">+ Add Issue</button>
+      </div>
+      <div id="issues-container"></div>
+    </div>
+
+    <!-- CHANGES DOC -->
+    <div class="view" id="view-changes">
+      <div class="section-header">
+        <div><div class="section-title">Changes Document</div><div class="section-sub">Formatted v1 action items across all products — March 2026</div></div>
+        <span class="badge badge-beta"><span class="dot"></span> Active</span>
+      </div>
+
+      <div class="changes-section">
+        <div class="changes-section-title"><span>🛡️</span> 1. Red Team ATOM Map</div>
+        <div class="changes-block">
+          <div class="changes-block-header"><span>🌍</span> Globe &amp; Interface Updates</div>
+          <div class="changes-block-body">
+            <div class="changes-item"><div class="changes-item-dot"></div><div>Color-code attacks and blocks so they display visibly on the globe</div></div>
+            <div class="changes-item"><div class="changes-item-dot"></div><div>Globe slowly spinning on axis — ambient rotation animation</div></div>
+            <div class="changes-item"><div class="changes-item-dot"></div><div>Product name updated: <strong style="color:var(--color-text)">Red TEAM ATOM</strong> — Autonomous Quantum-Ready Red Team Range</div></div>
+            <div class="changes-item"><div class="changes-item-dot"></div><div>Threat analytics on top of page: constantly building / streaming animation</div></div>
+            <div class="changes-item"><div class="changes-item-dot"></div><div>PQC Engine display: cycling / changing values in real time</div></div>
+            <div class="changes-item"><div class="changes-item-dot"></div><div>Two side pillars — keep large as-is: (1) AI &amp; Quantum Attack Telemetry, (2) Red TEAM ATOM Defense Log</div></div>
+            <div class="changes-item"><div class="changes-item-dot"></div><div>MITRE ATLAS &amp; Quantum Technique Heatmap — keep as-is</div></div>
+            <div class="alert-box">⚠️<div style="margin-left:var(--space-2)"><strong>Design Rationale:</strong> Keeping interface nearly identical — CISO audience already familiar with this UX pattern. Cuts down the learning curve drastically.</div></div>
+          </div>
+        </div>
+        <div class="changes-block">
+          <div class="changes-block-header"><span>🔗</span> ATOM Integration Question</div>
+          <div class="changes-block-body">
+            <div class="question-box">❓<div style="margin-left:var(--space-2)">Can we add ATOM branding/embed similar to how it appears on the Future of Avant and Telarus docs? (Reference mobile screenshot in original doc)</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="changes-section">
+        <div class="changes-section-title"><span>🤝</span> 2. Telarus / Intelsys Pitch Web Apps</div>
+        <div class="alert-box" style="margin-bottom:var(--space-4)">🚨<div style="margin-left:var(--space-2)"><strong>URGENT — Already sent to Telarus.</strong> Call Monday to discuss further. Told them not to worry about pricing — new models weren't updated yet.</div></div>
+        <div style="margin-bottom:var(--space-4)">
+          <a href="https://telarus-sales-hub-enhancement-visua-psi.vercel.app/" target="_blank" rel="noopener noreferrer" class="changes-link">↗ Telarus Sales Hub — Live App</a>
+          <a href="https://antimatter-sales-dominator.vercel.app/#/pitch" target="_blank" rel="noopener noreferrer" class="changes-link" style="margin-left:var(--space-3)">↗ AntimatterAI Sales Dominator</a>
+        </div>
+        <div class="changes-block">
+          <div class="changes-block-header"><span>📊</span> Investment Summary Section</div>
+          <div class="changes-block-body">
+            <div class="changes-item"><div class="changes-item-dot"></div><div>Rename "Investment Summary" → <strong style="color:var(--color-text)">"Pathways to ATOM Adoption"</strong> (or similar phrasing)</div></div>
+            <div class="changes-item"><div class="changes-item-dot"></div><div>Remove the highlighted yellow $2 million figure from the layout</div></div>
+            <div class="changes-item"><div class="changes-item-dot"></div><div>Replace with 3 clean pricing/tier option cards — reference Telarus Sales Hub screenshots</div></div>
+          </div>
+        </div>
+        <div class="changes-block">
+          <div class="changes-block-header"><span>🔒</span> Technical Architecture — CRITICAL CHANGE</div>
+          <div class="changes-block-body">
+            <div class="alert-box">🔒<div style="margin-left:var(--space-2)"><strong>LARGEST CHANGE:</strong> Replace all listed tech stack items with: <em>"ATOM / AntimatterAI Proprietary Intelligence Layers and Embeds"</em> — keeps IP protected and prevents prospects from attempting to build around us.</div></div>
+          </div>
+        </div>
+        <div class="changes-block">
+          <div class="changes-block-header"><span>🗺️</span> 6-Month Implementation Roadmap</div>
+          <div class="changes-block-body">
+            <div class="question-box">❓<div style="margin-left:var(--space-2)">Since this differentiates per customer — include a generic example roadmap, OR swap for a process/flow diagram? Review the dark-background process screenshot in original doc and decide.</div></div>
+          </div>
+        </div>
+        <div class="changes-block">
+          <div class="changes-block-header"><span>⚡</span> Intelsys Variant</div>
+          <div class="changes-block-body">
+            <div class="changes-item"><div class="changes-item-dot"></div><div>Build identical version of Telarus pitch app — swap <strong style="color:var(--color-text)">TelarusHUB → MyIntelsys</strong></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="changes-section">
+        <div class="changes-section-title"><span>🎬</span> 3. Vidzee</div>
+        <div class="changes-block">
+          <div class="changes-block-header"><span>❓</span> Open Questions — Need Answers</div>
+          <div class="changes-block-body">
+            <div class="question-box">❓<div style="margin-left:var(--space-2)">Is Vidzee currently GA (General Availability)?</div></div>
+            <div class="question-box">❓<div style="margin-left:var(--space-2)">Do new signups get 2 free credits, then must purchase more?</div></div>
+            <div class="question-box" style="border-color:var(--color-error);color:var(--color-error);background:var(--color-error-hl)">🔴<div style="margin-left:var(--space-2)"><strong>BUG:</strong> Video rendering test has been running 1+ hour — is render pipeline broken or is that expected?</div></div>
+            <div class="question-box">❓<div style="margin-left:var(--space-2)">How many test credits do we have to validate the platform end-to-end?</div></div>
+            <div class="question-box">❓<div style="margin-left:var(--space-2)">Where do we purchase credits from — OpenAI API?</div></div>
+          </div>
+        </div>
+        <div class="changes-block">
+          <div class="changes-block-header"><span>💰</span> COGS / Pricing Audit</div>
+          <div class="changes-block-body">
+            <div class="changes-item"><div class="changes-item-dot"></div><div>Convert all tiers to <strong style="color:var(--color-text)">monthly subscriptions</strong> — currently not showing as recurring billing</div></div>
+            <div class="changes-item"><div class="changes-item-dot"></div><div>Calculate COGS for each tier: $19/mo, $79/mo, $149/mo — actual cost + monthly gross profit</div></div>
+            <div class="changes-item"><div class="changes-item-dot"></div><div>Audit for all user roadblocks not yet identified or handled</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="changes-section">
+        <div class="changes-section-title"><span>🧠</span> 4. ATOM Browser</div>
+        <div class="changes-block">
+          <div class="changes-block-header"><span>⚙️</span> Current Status</div>
+          <div class="changes-block-body">
+            <div class="changes-item"><div class="changes-item-dot"></div><div>Engine integration in progress — taking longer than expected due to complexity/size of the ATOM engine</div></div>
+            <div class="alert-box">⏳<div style="margin-left:var(--space-2)">Blocked pending engine input completion. No external blockers — purely execution time on integration. Beefy engine.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="changes-section">
+        <div class="changes-section-title"><span>💼</span> 5. AntimatterAI Sales Dominator App</div>
+        <div class="changes-block">
+          <div class="changes-block-header"><span>🚀</span> Polish &amp; Distribution Plan</div>
+          <div class="changes-block-body">
+            <div class="changes-item"><div class="changes-item-dot"></div><div>Polish app to shareable standard for external sales reps — Josh and others being brought on</div></div>
+            <div class="changes-item"><div class="changes-item-dot"></div><div>Team added to repo — Claude API credits loaded, won't run out</div></div>
+            <div class="question-box">💬<div style="margin-left:var(--space-2)"><strong>THOUGHTS:</strong> Highest-leverage polish pass — UI refinement, more pitch flows, or better onboarding for new reps?</div></div>
+          </div>
+        </div>
+        <div style="margin-top:var(--space-3);">
+          <a href="https://antimatter-sales-dominator.vercel.app/#/pitch" target="_blank" rel="noopener noreferrer" class="changes-link">↗ Sales Dominator Live App</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- PIPELINE -->
+    <div class="view" id="view-pipeline">
+      <div class="section-header">
+        <div><div class="section-title">Deal Pipeline</div><div class="section-sub">All Nirmata opportunities by stage</div></div>
+        <button class="btn btn-primary btn-sm" onclick="openAddDeal()">+ Add Deal</button>
+      </div>
+      <div class="pipeline-columns" id="pipeline-board"></div>
+    </div>
+
+    <!-- INVESTORS -->
+    <div class="view" id="view-investors">
+      <div class="section-header">
+        <div><div class="section-title">Investor Tracker</div><div class="section-sub">Pitched, in conversations, term sheets received</div></div>
+        <button class="btn btn-primary btn-sm" onclick="openAddInvestor()">+ Add Investor</button>
+      </div>
+      <div class="tab-row">
+        <div class="tab active" onclick="switchInvTab('all',this)">All</div>
+        <div class="tab" onclick="switchInvTab('pitched',this)">Pitched</div>
+        <div class="tab" onclick="switchInvTab('warm',this)">Warm</div>
+        <div class="tab" onclick="switchInvTab('term-sheet',this)">Term Sheet</div>
+        <div class="tab" onclick="switchInvTab('passed',this)">Passed</div>
+      </div>
+      <div class="card"><div class="scroll-x">
+        <table class="investor-table">
+          <thead><tr><th>Investor</th><th>Firm / Type</th><th>Stage</th><th>Ask / Check</th><th>Product</th><th>Last Contact</th><th>Notes</th><th></th></tr></thead>
+          <tbody id="investor-tbody"></tbody>
+        </table>
+      </div></div>
+    </div>
+
+    <!-- ACTIVITY -->
+    <div class="view" id="view-activity">
+      <div class="section-header">
+        <div><div class="section-title">Activity Log</div><div class="section-sub">Full history of updates and interactions</div></div>
+      </div>
+      <div class="card"><div class="activity-feed" id="full-activity-feed"></div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- GENERIC MODAL -->
+<div class="modal-backdrop" id="modal-backdrop" onclick="closeMd(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Add</div>
+      <button class="modal-close" onclick="closeMd()" aria-label="Close">&#x2715;</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer" id="modal-footer">
+      <button class="btn btn-ghost" onclick="closeMd()">Cancel</button>
+      <button class="btn btn-primary" id="modal-save-btn" onclick="saveMd()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROJECT DETAIL MODAL -->
+<div class="modal-backdrop" id="pm-backdrop" onclick="closePm(event)">
+  <div class="modal" id="pm-modal" style="max-width:740px">
+    <div class="modal-header">
+      <div class="modal-title" id="pm-title">Project</div>
+      <button class="modal-close" onclick="closePm()" aria-label="Close">&#x2715;</button>
+    </div>
+    <div class="modal-body" id="pm-body"></div>
+  </div>
+</div>
+
+<script>
+const S={
+  projects:[
+    {id:'p1',name:'Red Team ATOM Map',icon:'🛡️',color:'var(--color-error)',status:'beta',progress:65,url:'',desc:'Autonomous Quantum-Ready Red Team Range — globe threat visualization',issues:[
+      {id:1,text:'Globe color coding for attacks/blocks not rendering correctly',p:'high',r:false},
+      {id:2,text:'Globe rotation animation needs implementing',p:'high',r:false},
+      {id:3,text:'PQC Engine display needs cycling/live update logic',p:'med',r:false},
+      {id:4,text:'ATOM embed integration (similar to Avant & Telarus docs)',p:'med',r:false},
+      {id:5,text:'Threat analytics stream on top — constantly building',p:'low',r:false},
+    ],updates:['Rename to Red TEAM ATOM — Autonomous Quantum-Ready Red Team Range','Keep CISO-familiar interface to reduce learning curve'],lastUpd:'2026-03-28'},
+    {id:'p2',name:'Telarus / Intelsys Pitch Apps',icon:'🤝',color:'var(--color-primary)',status:'beta',progress:70,url:'https://telarus-sales-hub-enhancement-visua-psi.vercel.app/',desc:'Sales pitch web apps for Telarus and Intelsys — ATOM adoption pathway',issues:[
+      {id:1,text:'Rename "Investment Summary" → "Pathways to ATOM Adoption"',p:'high',r:false},
+      {id:2,text:'Remove highlighted $2M yellow text from investment section',p:'high',r:false},
+      {id:3,text:'Replace tech stack with "AntimatterAI Proprietary Intelligence Layers"',p:'high',r:false},
+      {id:4,text:'3 pricing tier cards need to replace old pricing UI',p:'med',r:false},
+      {id:5,text:'Build Intelsys clone — TelarusHUB → MyIntelsys',p:'med',r:false},
+      {id:6,text:'Decide: example roadmap vs process flow diagram for 6-month section',p:'low',r:false},
+    ],updates:['Call Monday with Telarus — link already shared','Pricing note communicated to Telarus team'],lastUpd:'2026-03-28'},
+    {id:'p3',name:'Vidzee',icon:'🎬',color:'var(--color-purple)',status:'beta',progress:40,url:'',desc:'AI video generation platform with credit-based subscription tiers',issues:[
+      {id:1,text:'Video rendering stuck >1hr on test — diagnose render pipeline',p:'high',r:false},
+      {id:2,text:'Pricing tiers need to convert to monthly subscriptions',p:'high',r:false},
+      {id:3,text:'COGS calculation needed for $19/$79/$149 tiers',p:'high',r:false},
+      {id:4,text:'Confirm 2 free credits on signup flow',p:'med',r:false},
+      {id:5,text:'Credit purchase source — confirm OpenAI API integration',p:'med',r:false},
+      {id:6,text:'Audit for additional user roadblocks not yet identified',p:'low',r:false},
+    ],updates:['GA status TBD — pending render fix and COGS validation'],lastUpd:'2026-03-28'},
+    {id:'p4',name:'ATOM Browser',icon:'🧠',color:'var(--color-teal)',status:'dev',progress:30,url:'',desc:'ATOM-powered browser with proprietary intelligence engine integration',issues:[
+      {id:1,text:'Engine integration in progress — complex beefy engine taking extra time',p:'high',r:false},
+    ],updates:['Execution-only blocker — ATOM engine integration ongoing'],lastUpd:'2026-03-28'},
+    {id:'p5',name:'AntimatterAI Sales Dominator',icon:'💼',color:'var(--color-gold)',status:'beta',progress:75,url:'https://antimatter-sales-dominator.vercel.app/#/pitch',desc:'Sales enablement app — pitch flows, battle cards, and outreach tools',issues:[
+      {id:1,text:'Polish pass needed before distributing to Josh and other reps',p:'high',r:false},
+      {id:2,text:'Define polish priorities — UI, flows, or rep onboarding?',p:'med',r:false},
+    ],updates:['Team added to repo','Claude API credits loaded and operational'],lastUpd:'2026-03-28'},
+  ],
+  deals:[
+    {id:1,name:'Telarus Partnership',company:'Telarus',stage:'negotiation',value:'Strategic',product:'AntimatterAI / ATOM',note:'Call Monday — reviewing ATOM adoption roadmap',date:'2026-03-31'},
+    {id:2,name:'Intelsys Integration',company:'Intelsys',stage:'proposal',value:'TBD',product:'AntimatterAI / ATOM',note:'Build MyIntelsys pitch app first',date:''},
+    {id:3,name:'CISO Enterprise Deal',company:'TBD Enterprise',stage:'prospecting',value:'$500K+',product:'Red Team ATOM',note:'Need to finalize globe UI before outreach',date:''},
+  ],
+  investors:[
+    {id:1,name:'Josh',firm:'Sales Partner / Angel',status:'warm',ask:'TBD',product:'AntimatterAI',contact:'Recent',note:'Potential sales channel + investment hybrid — distribute Sales Dominator first'},
+  ],
+  activity:[
+    {text:'Changes document uploaded &amp; parsed into <strong>Command Hub</strong>',time:'Just now',color:'var(--color-primary)'},
+    {text:'Telarus pitch app shared — <strong>call scheduled Monday</strong>',time:'2026-03-28',color:'var(--color-warning)'},
+    {text:'<strong>Sales Dominator</strong> team repo access granted',time:'2026-03-27',color:'var(--color-success)'},
+    {text:'Vidzee render bug identified — video stuck &gt;1hr',time:'2026-03-27',color:'var(--color-error)'},
+    {text:'ATOM Browser engine integration ongoing',time:'2026-03-26',color:'var(--color-teal)'},
+    {text:'Red Team ATOM globe color coding update queued',time:'2026-03-26',color:'var(--color-purple)'},
+  ],
+  _ni:100,_nd:10,_niv:10
+};
+
+let currentView='dashboard',_cb=null,invFilter='all';
+
+const SL={beta:'Beta',ga:'GA',dev:'In Dev',review:'In Review',blocked:'Blocked'};
+const SB={beta:'badge-beta',ga:'badge-ga',dev:'badge-dev',review:'badge-review',blocked:'badge-blocked'};
+const STG={prospecting:'Prospecting',qualified:'Qualified',proposal:'Proposal',negotiation:'Negotiation',closed:'Closed Won'};
+const ISL={pitched:'Pitched',warm:'Warm','term-sheet':'Term Sheet',passed:'Passed',interested:'Interested'};
+const ISB={pitched:'badge-pitch',warm:'badge-warm','term-sheet':'badge-ts',passed:'badge-cold',interested:'badge-inprog'};
+
+function navigate(v){
+  document.querySelectorAll('.nav-item').forEach(e=>e.classList.toggle('active',e.dataset.view===v));
+  document.querySelectorAll('.view').forEach(e=>e.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  currentView=v;
+  const T={dashboard:'Dashboard',projects:'Project Tracker',issues:'Issues & Updates',changes:'Changes Document',pipeline:'Deal Pipeline',investors:'Investor Tracker',activity:'Activity Log'};
+  document.getElementById('topbar-title').textContent=T[v]||v;
+  renderView(v);
+}
+
+function handleAdd(){const m={dashboard:openAddIssue,projects:openAddProject,issues:openAddIssue,pipeline:openAddDeal,investors:openAddInvestor};if(m[currentView])m[currentView]();}
+
+function renderView(v){
+  if(v==='dashboard')renderDash();
+  else if(v==='projects')renderProjects();
+  else if(v==='issues')renderIssues();
+  else if(v==='pipeline')renderPipeline();
+  else if(v==='investors')renderInvestors();
+  else if(v==='activity')renderActivity();
+}
+
+function renderDash(){
+  const open=S.projects.reduce((a,p)=>a+p.issues.filter(i=>!i.r).length,0);
+  document.getElementById('kpi-issues').textContent=open;
+  document.getElementById('kpi-deals').textContent=S.deals.length;
+  document.getElementById('kpi-investors').textContent=S.investors.length;
+  document.getElementById('open-issues-badge').textContent=open;
+  document.getElementById('dashboard-projects').innerHTML=S.projects.map(p=>{
+    const o=p.issues.filter(i=>!i.r).length;
+    return`<div style="display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--color-divider);cursor:pointer" onclick="navigate('projects')"><span style="font-size:1.3rem">${p.icon}</span><div style="flex:1;min-width:0"><div style="font-size:var(--text-sm);font-weight:600;color:var(--color-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.name}</div><div style="font-size:var(--text-xs);color:var(--color-text-muted)">${o} open issue${o!==1?'s':''} &middot; ${p.progress}% ready</div></div><span class="badge ${SB[p.status]}">${SL[p.status]}</span></div>`;
+  }).join('');
+  document.getElementById('dashboard-activity').innerHTML=S.activity.slice(0,5).map((a,i,arr)=>`<div class="activity-item"><div class="activity-dot-wrap"><div class="activity-dot" style="background:${a.color}"></div>${i<arr.length-1?'<div class="activity-line"></div>':''}</div><div class="activity-content"><div class="activity-text">${a.text}</div><div class="activity-time">${a.time}</div></div></div>`).join('');
+  document.getElementById('dashboard-deals').innerHTML=S.deals.slice(0,3).map(d=>`<div style="padding:var(--space-2) 0;border-bottom:1px solid var(--color-divider)"><div style="display:flex;align-items:center;justify-content:space-between"><div style="font-size:var(--text-sm);font-weight:600;color:var(--color-text)">${d.name}</div><span class="badge badge-inprog">${STG[d.stage]||d.stage}</span></div><div style="font-size:var(--text-xs);color:var(--color-text-muted);margin-top:2px">${d.company} &middot; ${d.product}</div>${d.note?`<div style="font-size:var(--text-xs);color:var(--color-text-faint);margin-top:var(--space-1)">${d.note}</div>`:''}</div>`).join('')||'<div style="color:var(--color-text-faint);font-size:var(--text-xs);padding:var(--space-4)">No deals yet.</div>';
+  document.getElementById('dashboard-investors').innerHTML=S.investors.slice(0,4).map(inv=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:var(--space-2) 0;border-bottom:1px solid var(--color-divider)"><div><div style="font-size:var(--text-sm);font-weight:600;color:var(--color-text)">${inv.name}</div><div style="font-size:var(--text-xs);color:var(--color-text-muted)">${inv.firm}</div></div><span class="badge ${ISB[inv.status]||'badge-cold'}">${ISL[inv.status]||inv.status}</span></div>`).join('')||'<div style="color:var(--color-text-faint);font-size:var(--text-xs);padding:var(--space-4)">No investors tracked.</div>';
+}
+
+function renderProjects(){
+  document.getElementById('project-grid').innerHTML=S.projects.map(p=>projectCard(p)).join('');
+}
+
+function projectCard(p){
+  const open=p.issues.filter(i=>!i.r).length,total=p.issues.length;
+  return`<div class="project-card" onclick="openPm('${p.id}')">
+    <div class="project-card-header">
+      <div class="project-icon" style="background:color-mix(in oklch,${p.color} 18%,var(--color-surface-offset))">${p.icon}</div>
+      <div class="project-meta">
+        <div class="project-name">${p.name}</div>
+        ${p.url?`<div class="project-url">↗ ${p.url}</div>`:'<div style="font-size:var(--text-xs);color:var(--color-text-faint)">No live URL yet</div>'}
+      </div>
+      <span class="badge ${SB[p.status]}">${SL[p.status]}</span>
+    </div>
+    <div class="project-card-body">
+      <div class="progress-wrap">
+        <div class="progress-header"><div class="progress-label">GA Readiness</div><div class="progress-pct">${p.progress}%</div></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${p.progress}%;background:${p.color}"></div></div>
+      </div>
+      <div style="font-size:var(--text-xs);color:var(--color-text-muted);margin-bottom:var(--space-2);font-weight:600;text-transform:uppercase;letter-spacing:.05em">Top Issues (${open} open)</div>
+      <div class="issue-list">
+        ${p.issues.slice(0,3).map(iss=>`<div class="issue-item${iss.r?' resolved':''}" onclick="event.stopPropagation();toggleIssue('${p.id}',${iss.id})"><div class="issue-checkbox${iss.r?' checked':''}">${iss.r?'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>':''}</div><div class="issue-text">${iss.text}</div><span class="badge badge-${iss.p}" style="flex-shrink:0">${iss.p}</span></div>`).join('')}
+        ${total>3?`<div style="font-size:var(--text-xs);color:var(--color-text-faint);padding:var(--space-1) var(--space-3)">+${total-3} more — click card to expand</div>`:''}
+      </div>
+    </div>
+    <div class="project-card-footer">
+      <div style="font-size:var(--text-xs);color:var(--color-text-faint)">Updated ${p.lastUpd}</div>
+      <div style="display:flex;gap:var(--space-2)">
+        ${p.url?`<a href="${p.url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="btn btn-ghost btn-sm">↗ Open</a>`:''}
+        <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();addIssueFor('${p.id}')">+ Issue</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function toggleIssue(pid,iid){
+  const p=S.projects.find(x=>x.id===pid);if(!p)return;
+  const iss=p.issues.find(i=>i.id===iid);if(!iss)return;
+  iss.r=!iss.r;
+  if(iss.r)S.activity.unshift({text:`Resolved on <strong>${p.name}</strong>: ${iss.text.substring(0,55)}...`,time:'Just now',color:'var(--color-success)'});
+  renderProjects();renderDash();
+  const pmIss=document.getElementById('pm-issues');if(pmIss)refreshPmIssues(pid);
+}
+
+function renderIssues(){
+  document.getElementById('issues-container').innerHTML=S.projects.map(p=>{
+    const open=p.issues.filter(i=>!i.r),res=p.issues.filter(i=>i.r);
+    return`<div class="card" style="margin-bottom:var(--space-4)">
+      <div class="card-header">
+        <div style="display:flex;align-items:center;gap:var(--space-3)"><span>${p.icon}</span><div class="card-title">${p.name}</div><span class="badge ${SB[p.status]}">${SL[p.status]}</span></div>
+        <div style="display:flex;gap:var(--space-3);align-items:center"><span style="font-size:var(--text-xs);color:var(--color-error)">${open.length} open</span><span style="font-size:var(--text-xs);color:var(--color-text-faint)">${res.length} resolved</span><button class="btn btn-ghost btn-sm" onclick="addIssueFor('${p.id}')">+ Add</button></div>
+      </div>
+      <div style="padding:var(--space-3) var(--space-4)">
+        ${p.issues.length===0?'<div style="color:var(--color-text-faint);font-size:var(--text-xs);padding:var(--space-4) 0">No issues tracked yet.</div>':
+          p.issues.map(iss=>`<div class="issue-item${iss.r?' resolved':''}" style="margin-bottom:var(--space-2)" onclick="toggleIssue('${p.id}',${iss.id})"><div class="issue-checkbox${iss.r?' checked':''}">${iss.r?'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>':''}</div><div class="issue-text">${iss.text}</div><span class="badge badge-${iss.p}">${iss.p}</span><span class="badge ${iss.r?'badge-closed':'badge-open'}">${iss.r?'Done':'Open'}</span></div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+const STAGES=[{key:'prospecting',label:'Prospecting',color:'var(--color-text-faint)'},{key:'qualified',label:'Qualified',color:'var(--color-blue,#5591c7)'},{key:'proposal',label:'Proposal',color:'var(--color-primary)'},{key:'negotiation',label:'Negotiation',color:'var(--color-gold)'},{key:'closed',label:'Closed Won',color:'var(--color-success)'}];
+
+function renderPipeline(){
+  document.getElementById('pipeline-board').innerHTML=STAGES.map(st=>{
+    const deals=S.deals.filter(d=>d.stage===st.key);
+    return`<div class="pipeline-col"><div class="pipeline-col-header" style="border-color:${st.color}"><div class="pipeline-col-title" style="color:${st.color}">${st.label}</div><div class="pipeline-count" style="background:color-mix(in oklch,${st.color} 15%,var(--color-surface-offset));color:${st.color}">${deals.length}</div></div><div>${
+      deals.map(d=>`<div class="deal-card" onclick="openDealDetail(${d.id})"><div class="deal-name">${d.name}</div><div class="deal-meta"><span>${d.company}</span>${d.value?`<span class="deal-value">${d.value}</span>`:''}</div><div class="deal-meta" style="margin-top:2px">${d.product}</div>${d.note?`<div class="deal-note">${d.note}</div>`:''}${d.date?`<div style="font-size:var(--text-xs);color:var(--color-text-faint);margin-top:var(--space-2)">📅 ${d.date}</div>`:''}</div>`).join('')
+    }${deals.length===0?`<div style="border:1px dashed var(--color-divider);border-radius:var(--radius-md);padding:var(--space-4);text-align:center;color:var(--color-text-faint);font-size:var(--text-xs)">Drop deals here</div>`:''}</div></div>`;
+  }).join('');
+}
+
+function renderInvestors(f){
+  if(f)invFilter=f;
+  const list=invFilter==='all'?S.investors:S.investors.filter(i=>i.status===invFilter);
+  document.getElementById('investor-tbody').innerHTML=list.map(inv=>`<tr><td><div class="investor-name">${inv.name}</div></td><td style="font-size:var(--text-xs);color:var(--color-text-muted)">${inv.firm}</td><td><span class="badge ${ISB[inv.status]||'badge-cold'}">${ISL[inv.status]||inv.status}</span></td><td><div class="investor-amount">${inv.ask||'TBD'}</div></td><td style="font-size:var(--text-xs);color:var(--color-text-muted)">${inv.product||'—'}</td><td style="font-size:var(--text-xs);color:var(--color-text-muted)">${inv.contact||'—'}</td><td><div class="investor-note">${inv.note||'—'}</div></td><td><button class="btn btn-ghost btn-sm" onclick="editInvestor(${inv.id})">Edit</button></td></tr>`).join('')||'<tr><td colspan="8" style="text-align:center;padding:var(--space-8);color:var(--color-text-faint)">No investors in this stage.</td></tr>';
+}
+
+function switchInvTab(f,el){document.querySelectorAll('.tab-row .tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderInvestors(f);}
+
+function renderActivity(){
+  document.getElementById('full-activity-feed').innerHTML=S.activity.map((a,i,arr)=>`<div class="activity-item"><div class="activity-dot-wrap"><div class="activity-dot" style="background:${a.color}"></div>${i<arr.length-1?'<div class="activity-line"></div>':''}</div><div class="activity-content"><div class="activity-text">${a.text}</div><div class="activity-time">${a.time}</div></div></div>`).join('');
+}
+
+/* MODAL */
+function openMd(title,body,cb){
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-body').innerHTML=body;
+  _cb=cb;
+  document.getElementById('modal-save-btn').style.display='';
+  document.getElementById('modal-backdrop').classList.add('open');
+}
+function closeMd(e){if(e&&e.target!==document.getElementById('modal-backdrop'))return;document.getElementById('modal-backdrop').classList.remove('open');_cb=null;}
+function saveMd(){if(_cb)_cb();}
+
+/* PROJECT DETAIL */
+function openPm(id){
+  const p=S.projects.find(x=>x.id===id);if(!p)return;
+  const open=p.issues.filter(i=>!i.r).length;
+  document.getElementById('pm-title').textContent=p.icon+' '+p.name;
+  document.getElementById('pm-body').innerHTML=`
+    <div style="display:flex;gap:var(--space-4);align-items:center;margin-bottom:var(--space-5);flex-wrap:wrap">
+      <span class="badge ${SB[p.status]}">${SL[p.status]}</span>
+      <span style="font-size:var(--text-xs);color:var(--color-text-muted)">GA Readiness: ${p.progress}%</span>
+      <span style="font-size:var(--text-xs);color:var(--color-error)">${open} open issues</span>
+      ${p.url?`<a href="${p.url}" target="_blank" rel="noopener noreferrer" class="changes-link">↗ Live App</a>`:''}
+    </div>
+    <div class="progress-bar" style="margin-bottom:var(--space-5)"><div class="progress-fill" style="width:${p.progress}%;background:${p.color};height:8px;border-radius:9999px"></div></div>
+    <p style="font-size:var(--text-sm);color:var(--color-text-muted);margin-bottom:var(--space-5);line-height:1.6">${p.desc}</p>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-3)">
+      <div style="font-size:var(--text-sm);font-weight:700;color:var(--color-text)">All Issues</div>
+      <button class="btn btn-primary btn-sm" onclick="addIssueFor('${p.id}');closePm()">+ Add Issue</button>
+    </div>
+    <div class="issue-list" id="pm-issues">
+      ${p.issues.map(iss=>`<div class="issue-item${iss.r?' resolved':''}" onclick="toggleIssue('${p.id}',${iss.id})"><div class="issue-checkbox${iss.r?' checked':''}">${iss.r?'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>':''}</div><div class="issue-text">${iss.text}</div><span class="badge badge-${iss.p}">${iss.p}</span><span class="badge ${iss.r?'badge-closed':'badge-open'}">${iss.r?'Done':'Open'}</span></div>`).join('')||'<div style="color:var(--color-text-faint);font-size:var(--text-xs)">No issues yet.</div>'}
+    </div>
+    ${p.updates.length?`<div style="margin-top:var(--space-5)"><div style="font-size:var(--text-sm);font-weight:700;color:var(--color-text);margin-bottom:var(--space-3)">Queued Updates</div>${p.updates.map(u=>`<div style="padding:var(--space-2) var(--space-3);background:var(--color-surface-2);border-radius:var(--radius-md);font-size:var(--text-sm);color:var(--color-text-muted);margin-bottom:var(--space-2);border-left:3px solid var(--color-primary)">${u}</div>`).join('')}</div>`:''}
+  `;
+  document.getElementById('pm-backdrop').classList.add('open');
+}
+function refreshPmIssues(pid){
+  const p=S.projects.find(x=>x.id===pid);if(!p)return;
+  const el=document.getElementById('pm-issues');if(!el)return;
+  el.innerHTML=p.issues.map(iss=>`<div class="issue-item${iss.r?' resolved':''}" onclick="toggleIssue('${p.id}',${iss.id})"><div class="issue-checkbox${iss.r?' checked':''}">${iss.r?'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>':''}</div><div class="issue-text">${iss.text}</div><span class="badge badge-${iss.p}">${iss.p}</span><span class="badge ${iss.r?'badge-closed':'badge-open'}">${iss.r?'Done':'Open'}</span></div>`).join('')||'<div style="color:var(--color-text-faint);font-size:var(--text-xs)">No issues yet.</div>';
+}
+function closePm(e){if(e&&e.target!==document.getElementById('pm-backdrop'))return;document.getElementById('pm-backdrop').classList.remove('open');}
+
+/* ADD FORMS */
+function openAddProject(){
+  openMd('Add New Project',`
+    <div class="form-group"><label class="form-label">Project Name</label><input class="form-input" id="fn" placeholder="e.g., AntimatterAI v2"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Icon (emoji)</label><input class="form-input" id="fi" value="🚀" style="font-size:1.4rem;text-align:center"></div>
+      <div class="form-group"><label class="form-label">Status</label><select class="form-input" id="fs"><option value="dev">In Dev</option><option value="beta" selected>Beta</option><option value="review">In Review</option><option value="ga">GA</option></select></div>
+    </div>
+    <div class="form-group"><label class="form-label">GA Readiness % (0–100)</label><input class="form-input" id="fp" type="number" min="0" max="100" value="20"></div>
+    <div class="form-group"><label class="form-label">Live URL (optional)</label><input class="form-input" id="fu" placeholder="https://..."></div>
+    <div class="form-group"><label class="form-label">Description</label><textarea class="form-input form-textarea" id="fd" placeholder="Brief description..."></textarea></div>
+  `,()=>{
+    const name=document.getElementById('fn').value.trim();if(!name)return alert('Project name required');
+    S.projects.push({id:'p'+Date.now(),name,icon:document.getElementById('fi').value||'📦',color:'var(--color-primary)',status:document.getElementById('fs').value,progress:parseInt(document.getElementById('fp').value)||20,url:document.getElementById('fu').value.trim(),desc:document.getElementById('fd').value.trim(),issues:[],updates:[],lastUpd:new Date().toISOString().slice(0,10)});
+    S.activity.unshift({text:`New project: <strong>${name}</strong>`,time:'Just now',color:'var(--color-primary)'});
+    document.getElementById('modal-backdrop').classList.remove('open');renderProjects();renderDash();
+  });
+}
+
+function openAddIssue(){
+  openMd('Add Issue / Update',`
+    <div class="form-group"><label class="form-label">Project</label><select class="form-input" id="fproj">${S.projects.map(p=>`<option value="${p.id}">${p.icon} ${p.name}</option>`).join('')}</select></div>
+    <div class="form-group"><label class="form-label">Issue / Task</label><textarea class="form-input form-textarea" id="fissue" placeholder="Describe the issue or task..."></textarea></div>
+    <div class="form-group"><label class="form-label">Priority</label><select class="form-input" id="fpri"><option value="high">High</option><option value="med" selected>Medium</option><option value="low">Low</option></select></div>
+  `,()=>{
+    const pid=document.getElementById('fproj').value,text=document.getElementById('fissue').value.trim();if(!text)return alert('Issue text required');
+    const p=S.projects.find(x=>x.id===pid);if(!p)return;
+    p.issues.push({id:S._ni++,text,p:document.getElementById('fpri').value,r:false});
+    p.lastUpd=new Date().toISOString().slice(0,10);
+    S.activity.unshift({text:`New issue on <strong>${p.name}</strong>: ${text.substring(0,60)}`,time:'Just now',color:'var(--color-warning)'});
+    document.getElementById('modal-backdrop').classList.remove('open');renderView(currentView);renderDash();
+  });
+}
+
+function addIssueFor(pid){
+  openMd('Add Issue',`
+    <div class="form-group"><label class="form-label">Issue / Task</label><textarea class="form-input form-textarea" id="fissue2" placeholder="Describe the issue..."></textarea></div>
+    <div class="form-group"><label class="form-label">Priority</label><select class="form-input" id="fpri2"><option value="high">High</option><option value="med" selected>Medium</option><option value="low">Low</option></select></div>
+  `,()=>{
+    const text=document.getElementById('fissue2').value.trim();if(!text)return alert('Issue text required');
+    const p=S.projects.find(x=>x.id===pid);if(!p)return;
+    p.issues.push({id:S._ni++,text,p:document.getElementById('fpri2').value,r:false});
+    p.lastUpd=new Date().toISOString().slice(0,10);
+    document.getElementById('modal-backdrop').classList.remove('open');renderView(currentView);renderDash();
+  });
+}
+
+function openAddDeal(){
+  openMd('Add Deal',`
+    <div class="form-group"><label class="form-label">Deal Name</label><input class="form-input" id="dn" placeholder="e.g., CISO Enterprise Agreement"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Company</label><input class="form-input" id="dc" placeholder="Company name"></div>
+      <div class="form-group"><label class="form-label">Stage</label><select class="form-input" id="ds">${STAGES.map(s=>`<option value="${s.key}">${s.label}</option>`).join('')}</select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Deal Value</label><input class="form-input" id="dv" placeholder="e.g. $500K"></div>
+      <div class="form-group"><label class="form-label">Next Date</label><input class="form-input" id="dd" type="date"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Product</label><input class="form-input" id="dp" placeholder="Which Nirmata product"></div>
+    <div class="form-group"><label class="form-label">Notes</label><textarea class="form-input form-textarea" id="dn2" placeholder="Key context..."></textarea></div>
+  `,()=>{
+    const name=document.getElementById('dn').value.trim();if(!name)return alert('Deal name required');
+    S.deals.push({id:S._nd++,name,company:document.getElementById('dc').value.trim(),stage:document.getElementById('ds').value,value:document.getElementById('dv').value.trim(),date:document.getElementById('dd').value,product:document.getElementById('dp').value.trim(),note:document.getElementById('dn2').value.trim()});
+    S.activity.unshift({text:`New deal: <strong>${name}</strong>`,time:'Just now',color:'var(--color-gold)'});
+    document.getElementById('modal-backdrop').classList.remove('open');renderPipeline();renderDash();
+  });
+}
+
+function openDealDetail(id){
+  const d=S.deals.find(x=>x.id===id);if(!d)return;
+  openMd('Deal: '+d.name,`
+    <div class="form-row" style="margin-bottom:var(--space-4)">
+      <div><div class="form-label">Company</div><div style="color:var(--color-text);font-weight:600">${d.company}</div></div>
+      <div><div class="form-label">Stage</div><span class="badge badge-inprog">${STG[d.stage]||d.stage}</span></div>
+    </div>
+    <div class="form-row" style="margin-bottom:var(--space-4)">
+      <div><div class="form-label">Value</div><div class="deal-value">${d.value||'TBD'}</div></div>
+      <div><div class="form-label">Date</div><div style="color:var(--color-text)">${d.date||'—'}</div></div>
+    </div>
+    ${d.note?`<div style="margin-bottom:var(--space-4)"><div class="form-label">Notes</div><div style="color:var(--color-text-muted);line-height:1.6;font-size:var(--text-sm)">${d.note}</div></div>`:''}
+    <div><div class="form-label">Move Stage</div><div style="display:flex;gap:var(--space-2);flex-wrap:wrap;margin-top:var(--space-2)">${STAGES.map(s=>`<button class="btn btn-sm ${d.stage===s.key?'btn-primary':'btn-ghost'}" onclick="moveDeal(${d.id},'${s.key}')">${s.label}</button>`).join('')}</div></div>
+  `);
+  document.getElementById('modal-save-btn').style.display='none';
+}
+
+function moveDeal(id,stage){
+  const d=S.deals.find(x=>x.id===id);if(!d)return;
+  d.stage=stage;
+  S.activity.unshift({text:`Deal <strong>${d.name}</strong> → <strong>${STG[stage]}</strong>`,time:'Just now',color:'var(--color-gold)'});
+  document.getElementById('modal-backdrop').classList.remove('open');
+  renderPipeline();renderDash();
+}
+
+function openAddInvestor(){
+  openMd('Add Investor',`
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Name</label><input class="form-input" id="inn" placeholder="Investor name"></div>
+      <div class="form-group"><label class="form-label">Firm / Type</label><input class="form-input" id="inf" placeholder="VC, Angel, etc."></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Status</label><select class="form-input" id="ins"><option value="pitched">Pitched</option><option value="warm">Warm</option><option value="interested">Interested</option><option value="term-sheet">Term Sheet</option><option value="passed">Passed</option></select></div>
+      <div class="form-group"><label class="form-label">Ask / Check Size</label><input class="form-input" id="ina" placeholder="e.g. $500K"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Product</label><input class="form-input" id="inp" placeholder="Which Nirmata product"></div>
+      <div class="form-group"><label class="form-label">Last Contact</label><input class="form-input" id="inc" placeholder="e.g. 2026-03-28"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Notes</label><textarea class="form-input form-textarea" id="ino" placeholder="Key context, next steps..."></textarea></div>
+  `,()=>{
+    const name=document.getElementById('inn').value.trim();if(!name)return alert('Name required');
+    S.investors.push({id:S._niv++,name,firm:document.getElementById('inf').value.trim(),status:document.getElementById('ins').value,ask:document.getElementById('ina').value.trim(),product:document.getElementById('inp').value.trim(),contact:document.getElementById('inc').value.trim(),note:document.getElementById('ino').value.trim()});
+    S.activity.unshift({text:`Investor added: <strong>${name}</strong>`,time:'Just now',color:'var(--color-purple)'});
+    document.getElementById('modal-backdrop').classList.remove('open');renderInvestors();renderDash();
+  });
+}
+
+function editInvestor(id){
+  const inv=S.investors.find(i=>i.id===id);if(!inv)return;
+  openMd('Edit: '+inv.name,`
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Name</label><input class="form-input" id="inn" value="${inv.name}"></div>
+      <div class="form-group"><label class="form-label">Firm</label><input class="form-input" id="inf" value="${inv.firm||''}"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Status</label><select class="form-input" id="ins"><option value="pitched"${inv.status==='pitched'?' selected':''}>Pitched</option><option value="warm"${inv.status==='warm'?' selected':''}>Warm</option><option value="interested"${inv.status==='interested'?' selected':''}>Interested</option><option value="term-sheet"${inv.status==='term-sheet'?' selected':''}>Term Sheet</option><option value="passed"${inv.status==='passed'?' selected':''}>Passed</option></select></div>
+      <div class="form-group"><label class="form-label">Ask</label><input class="form-input" id="ina" value="${inv.ask||''}"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Product</label><input class="form-input" id="inp" value="${inv.product||''}"></div>
+      <div class="form-group"><label class="form-label">Last Contact</label><input class="form-input" id="inc" value="${inv.contact||''}"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Notes</label><textarea class="form-input form-textarea" id="ino">${inv.note||''}</textarea></div>
+  `,()=>{
+    inv.name=document.getElementById('inn').value.trim();inv.firm=document.getElementById('inf').value.trim();inv.status=document.getElementById('ins').value;inv.ask=document.getElementById('ina').value.trim();inv.product=document.getElementById('inp').value.trim();inv.contact=document.getElementById('inc').value.trim();inv.note=document.getElementById('ino').value.trim();
+    document.getElementById('modal-backdrop').classList.remove('open');renderInvestors();
+  });
+}
+
+renderDash();
+</script>
+</body>
+</html>
